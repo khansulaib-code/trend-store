@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Trend Store</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+<div class="logo">
+Trend Store
+</div>
+
+<ul class="menu">
+
+<li>Home</li>
+
+<li>Socks</li>
+
+<li>Gadgets</li>
+
+<li>Rakhi</li>
+
+<li>Contact</li>
+
+<li>
+<a href="wishlist.html">❤️ Wishlist</a>
+</li>
+
+<li>
+<a href="orders.html">My Orders</a>
+</li>
+
+</ul>
+
+<button id="login-page">
+Login
+</button>
+
+<button id="logout-btn" style="display:none;">
+Logout
+</button>
+
+<div class="icons">
+
+<input
+type="text"
+id="search"
+placeholder="Search Products">
+
+<button class="cart">
+
+🛒 Cart
+(<span id="cart-count">0</span>)
+
+</button>
+
+</div>
+
+</nav>
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+<h1>Welcome To Trend Store</h1>
+
+<p>
+Trending Socks | Gadgets | Rakhi
+</p>
+
+<button>
+Shop Now
+</button>
+
+</section>
+
+<!-- ================= OFFER ================= -->
+
+<div class="offer-banner">
+
+🚚 Free Shipping On Orders Above ₹499
+
+</div>
+
+<!-- ================= FILTER ================= -->
+
+<div class="filter-buttons">
+
+<button
+class="filter-btn"
+data-filter="all">
+
+All
+
+</button>
+
+<button
+class="filter-btn"
+data-filter="socks">
+
+Socks
+
+</button>
+
+<button
+class="filter-btn"
+data-filter="gadgets">
+
+Gadgets
+
+</button>
+
+<button
+class="filter-btn"
+data-filter="rakhi">
+
+Rakhi
+
+</button>
+
+</div>
+
+<!-- ================= PRODUCTS ================= -->
+
+<section class="products">
+
+<h2>Trending Products</h2>
+
+<div
+class="product-container"
+id="product-container">
+
+<!-- Products JavaScript se automatically aayenge -->
+
+</div>
+
+</section>
+<!-- ================= CART SIDEBAR ================= -->
+
+<div id="cart-sidebar" class="cart-sidebar">
+
+    <div class="cart-header">
+
+        <h2>Your Cart</h2>
+
+        <button id="close-cart">✖</button>
+
+    </div>
+
+    <div id="cart-items">
+
+        <div id="empty-cart">
+
+            No products added.
+
+        </div>
+
+    </div>
+
+    <div class="cart-footer">
+
+        <h3>
+            Total : ₹<span id="total-price">0</span>
+        </h3>
+
+        <button
+            id="checkout-btn"
+            class="checkout-btn">
+
+            Proceed To Checkout
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ================= PRODUCT MODAL ================= -->
+
+<div id="product-modal" class="modal">
+
+    <div class="modal-content">
+
+        <span id="close-modal">&times;</span>
+
+        <img
+            id="modal-image"
+            src=""
+            alt="">
+
+        <h2 id="modal-title"></h2>
+
+        <h3 id="modal-price"></h3>
+
+        <p id="modal-description"></p>
+
+    </div>
+
+</div>
+<!-- ================= SCRIPTS ================= -->
+
+<script type="module" src="firebase.js"></script>
+<script type="module" src="products.js"></script>
+<script type="module" src="script.js"></script>
+<div id="toast" class="toast">
+    ✅ Product Added To Cart
+</div>
+</body>
+</html>

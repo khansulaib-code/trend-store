@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Store Login</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#f4f4f4;
+}
+
+.login-box{
+width:400px;
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,.2);
+}
+
+.login-box h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.login-box input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+.login-box button{
+width:100%;
+padding:12px;
+background:#111;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:18px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="login-box">
+
+<h2>Trend Store Login</h2>
+
+<input type="text" id="username" placeholder="Enter Name">
+
+<input type="email" id="email" placeholder="Enter Email">
+
+<button id="login-btn">Login</button>
+
+</div>
+
+<script>
+
+const btn=document.getElementById("login-btn");
+
+btn.addEventListener("click",()=>{
+
+const name=document.getElementById("username").value;
+
+const email=document.getElementById("email").value;
+
+if(name==="" || email===""){
+
+alert("Fill all details");
+
+return;
+
+}
+
+localStorage.setItem("username",name);
+
+localStorage.setItem("email",email);
+
+alert("Login Successful");
+
+window.location.href="index.html";
+
+});
+
+</script>
+
+</body>
+</html>

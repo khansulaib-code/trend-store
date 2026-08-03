@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="admin-container">
+
+<h1>🛒 Trend Store Admin Panel</h1>
+
+<div class="dashboard">
+
+<div class="box">
+<h2 id="total-products">0</h2>
+<p>Total Products</p>
+</div>
+
+<div class="box">
+<h2 id="total-orders">0</h2>
+<p>Total Orders</p>
+</div>
+
+<div class="box">
+<h2 id="total-sales">₹0</h2>
+<p>Total Sales</p>
+</div>
+
+</div>
+
+<h2>Add Product</h2>
+
+<input type="text" id="product-name" placeholder="Product Name">
+
+<input type="number" id="product-price" placeholder="Price">
+
+<input type="number" id="product-old-price" placeholder="Old Price">
+
+<input type="text" id="product-image" placeholder="Image Path">
+
+<select id="product-category">
+
+<option value="socks">Socks</option>
+
+<option value="gadgets">Gadgets</option>
+
+<option value="rakhi">Rakhi</option>
+
+</select>
+
+<button id="add-product">
+Add Product
+</button>
+
+<h2>Product List</h2>
+<h2>Customer Orders</h2>
+
+<div id="admin-orders">
+
+</div>
+
+<div id="admin-products"></div>
+
+</div>
+
+<script src="admin.js"></script>
+
+</body>
+
+</html>

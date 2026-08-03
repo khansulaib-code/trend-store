@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Checkout</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="checkout-box">
+
+<h1>Checkout</h1>
+
+<input type="text" id="name" placeholder="Full Name">
+
+<input type="email" id="email" placeholder="Email">
+
+<input type="text" id="phone" placeholder="Phone Number">
+
+<textarea id="address" placeholder="Delivery Address"></textarea>
+
+<input type="text" id="city" placeholder="City">
+
+<input type="text" id="pincode" placeholder="Pincode">
+
+<h2>Order Summary</h2>
+
+<div id="checkout-product">
+
+</div>
+
+<h2>
+Total :
+₹<span id="checkout-total">0</span>
+</h2>
+<div class="coupon-box">
+
+<input
+type="text"
+id="coupon"
+placeholder="Enter Coupon Code">
+
+<button id="apply-coupon">
+Apply
+</button>
+
+</div>
+
+<p id="coupon-message"></p>
+
+<h3>
+Discount :
+₹<span id="discount-price">0</span>
+</h3>
+
+<button id="place-order">
+Place Order
+</button>
+
+</div>
+
+<script src="checkout.js"></script>
+
+</body>
+
+</html>
