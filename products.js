@@ -1,12 +1,8 @@
-// =========================
-// PRODUCTS DATABASE
-// =========================
-
 let products = JSON.parse(localStorage.getItem("products"));
 
-if(!products){
+if (!products) {
 
-products=[
+products = [
 
 {
 id:1,
@@ -43,9 +39,8 @@ rating:5
 
 ];
 
-localStorage.setItem(
-"products",
-JSON.stringify(products)
-);
+localStorage.setItem("products", JSON.stringify(products));
 
 }
+
+window.products = products;
