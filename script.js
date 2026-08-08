@@ -1,79 +1,245 @@
-
 // =========================
 // TREND STORE SCRIPT
+// FIRESTORE VERSION
 // =========================
 
-// ---------- LOCAL STORAGE ----------
+import {
+    db,
+    collection,
+    getDocs
+} from "./firebase.js";
 
-let savedCart = JSON.parse(localStorage.getItem("cart")) || [];
-let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+// =========================
+// LOCAL STORAGE
+// =========================
+
+let savedCart =
+    JSON.parse(localStorage.getItem("cart")) || [];
+
+let wishlist =
+    JSON.parse(localStorage.getItem("wishlist")) || [];
+
+let products = [];
 
 let cart = 0;
 let total = 0;
 
-// ---------- ELEMENTS ----------
 
-const productContainer = document.getElementById("product-container");
+// =========================
+// ELEMENTS
+// =========================
 
-const cartCount = document.getElementById("cart-count");
-const cartItems = document.getElementById("cart-items");
-const emptyCart = document.getElementById("empty-cart");
-const totalPrice = document.getElementById("total-price");
+const productContainer =
+    document.getElementById("product-container");
 
-const cartButton = document.querySelector(".cart");
-const cartSidebar = document.getElementById("cart-sidebar");
-const closeCart = document.getElementById("close-cart");
+const cartCount =
+    document.getElementById("cart-count");
 
-const checkoutBtn = document.getElementById("checkout-btn");
+const cartItems =
+    document.getElementById("cart-items");
 
-const search = document.getElementById("search");
+const emptyCart =
+    document.getElementById("empty-cart");
 
-const loginBtn = document.getElementById("login-page");
-const logoutBtn = document.getElementById("logout-btn");
+const totalPrice =
+    document.getElementById("total-price");
 
-const modal = document.getElementById("product-modal");
-const closeModal = document.getElementById("close-modal");
+const cartButton =
+    document.querySelector(".cart");
 
-const modalImage = document.getElementById("modal-image");
-const modalTitle = document.getElementById("modal-title");
-const modalPrice = document.getElementById("modal-price");
-const modalDescription = document.getElementById("modal-description");
+const cartSidebar =
+    document.getElementById("cart-sidebar");
 
-// ---------- LOAD PRODUCTS ----------
+const closeCart =
+    document.getElementById("close-cart");
+
+const checkoutBtn =
+    document.getElementById("checkout-btn");
+
+const search =
+    document.getElementById("search");
+
+const loginBtn =
+    document.getElementById("login-page");
+
+const logoutBtn =
+    document.getElementById("logout-btn");
+
+const modal =
+    document.getElementById("product-modal");
+
+const closeModal =
+    document.getElementById("close-modal");
+
+const modalImage =
+    document.getElementById("modal-image");
+
+const modalTitle =
+    document.getElementById("modal-title");
+
+const modalPrice =
+    document.getElementById("modal-price");
+
+const modalDescription =
+    document.getElementById("modal-description");
+
+
+// =========================
+// LOAD PRODUCTS FROM FIRESTORE
+// =========================
+
+async function loadProductsFromFirestore() {
+
+    try {
+
+        console.log("Loading products from Firestore...");
+
+        const snapshot =
+            await getDocs(
+                collection(db, "products")
+            );
+
+        products = [];
+
+        snapshot.forEach((productDoc) => {
+
+            products.push({
+
+                id: productDoc.id,
+
+                ...productDoc.data()
+
+            });
+
+        });
+
+        console.log(
+            "Products loaded:",
+            products
+        );
+
+        loadProducts();
+
+    } catch (error) {
+
+        console.error(
+            "Firestore Error:",
+            error
+        );
+
+        productContainer.innerHTML = `
+            <p style="text-align:center;">
+                ❌ Products load nahi ho paaye.
+            </p>
+        `;
+
+    }
+
+}
+
+
+// =========================
+// DISPLAY PRODUCTS
+// =========================
 
 function loadProducts() {
 
     productContainer.innerHTML = "";
 
-    products.forEach((product,index)=>{
+    if (products.length === 0) {
+
+        productContainer.innerHTML = `
+            <p style="text-align:center;">
+                No Products Available
+            </p>
+        `;
+
+        return;
+
+    }
+
+    products.forEach((product, index) => {
+
+        const oldPrice =
+            Number(product.oldPrice) || 0;
+
+        const price =
+            Number(product.price) || 0;
+
+        let discount = 0;
+
+        if (oldPrice > 0) {
+
+            discount =
+                Math.round(
+                    ((oldPrice - price) / oldPrice) * 100
+                );
+
+        }
+
 
         productContainer.innerHTML += `
 
-        <div class="card" data-category="${product.category}">
+        <div
+            class="card"
+            data-category="${product.category || ""}"
+        >
 
             <span class="discount">
-            -${Math.round(((product.oldPrice-product.price)/product.oldPrice)*100)}%
+                -${discount}%
             </span>
 
-            <span class="heart ${wishlist.includes(index) ? "active" : ""}">
-            ❤
+
+            <span
+                class="heart ${
+                    wishlist.includes(index)
+                    ? "active"
+                    : ""
+                }"
+                data-index="${index}"
+            >
+                ❤
             </span>
 
-            <img src="${product.image}" class="product-img">
 
-            <h3>${product.name}</h3>
+            <img
+                src="${product.image || ""}"
+                class="product-img"
+                alt="${product.name || "Product"}"
+            >
+
+
+            <h3>
+                ${product.name || "Product"}
+            </h3>
+
 
             <p class="stock">
-            ${product.stock ? "✅ In Stock" : "❌ Out Of Stock"}
+
+                ${
+                    product.stock
+                    ? "✅ In Stock"
+                    : "❌ Out Of Stock"
+                }
+
             </p>
 
-            <p class="old-price">₹${product.oldPrice}</p>
 
-            <p class="price">₹${product.price}</p>
+            <p class="old-price">
+                ₹${oldPrice}
+            </p>
+
+
+            <p class="price">
+                ₹${price}
+            </p>
+
 
             <p class="delivery">
-            🚚 Free Delivery in 3-5 Days
+                🚚 Free Delivery in 3-5 Days
             </p>
+
 
             <div class="user-rating">
 
@@ -87,12 +253,17 @@ function loadProducts() {
 
             </div>
 
+
             <button class="add-cart">
-            Add To Cart
+                Add To Cart
             </button>
 
-            <button class="buy-now">
-            Buy Now
+
+            <button
+                class="buy-now"
+                ${product.stock ? "" : "disabled"}
+            >
+                Buy Now
             </button>
 
         </div>
@@ -101,103 +272,266 @@ function loadProducts() {
 
     });
 
+
+    // Important:
+    // Products render hone ke BAAD
+    // buttons/cards ko select karenge.
+
+    setupProductEvents();
+
 }
 
-loadProducts();
-
 
 // =========================
-// DYNAMIC ELEMENTS
+// PRODUCT EVENTS
 // =========================
 
-let cards = document.querySelectorAll(".card");
-let addButtons = document.querySelectorAll(".add-cart");
-let buyButtons = document.querySelectorAll(".buy-now");
-let hearts = document.querySelectorAll(".heart");
+function setupProductEvents() {
 
-// =========================
-// SEARCH
-// =========================
+    const cards =
+        document.querySelectorAll(".card");
 
-search.addEventListener("keyup", () => {
+    const addButtons =
+        document.querySelectorAll(".add-cart");
 
-    const value = search.value.toLowerCase();
+    const buyButtons =
+        document.querySelectorAll(".buy-now");
 
-    cards.forEach(card => {
+    const hearts =
+        document.querySelectorAll(".heart");
 
-        const name = card.querySelector("h3").innerText.toLowerCase();
 
-        if(name.includes(value)){
+    // =========================
+    // ADD TO CART
+    // =========================
 
-            card.style.display = "block";
+    addButtons.forEach((button, index) => {
 
-        }else{
+        button.addEventListener("click", () => {
 
-            card.style.display = "none";
+            const product =
+                products[index];
 
-        }
+            if (!product) return;
+
+            createCartItem(
+                product.name,
+                Number(product.price),
+                true
+            );
+
+            if (typeof showToast === "function") {
+
+                showToast(
+                    "✅ Product Added To Cart"
+                );
+
+            }
+
+        });
 
     });
 
-});
 
+    // =========================
+    // BUY NOW
+    // =========================
+
+    buyButtons.forEach((button, index) => {
+
+        button.addEventListener("click", () => {
+
+            const product =
+                products[index];
+
+            if (!product) return;
+
+            localStorage.setItem(
+                "buyNow",
+                JSON.stringify({
+
+                    name: product.name,
+
+                    price: Number(product.price),
+
+                    image: product.image || ""
+
+                })
+            );
+
+            window.location.href =
+                "checkout.html";
+
+        });
+
+    });
+
+
+    // =========================
+    // WISHLIST
+    // =========================
+
+    hearts.forEach((heart, index) => {
+
+        heart.addEventListener("click", () => {
+
+            heart.classList.toggle("active");
+
+
+            if (
+                heart.classList.contains("active")
+            ) {
+
+                if (!wishlist.includes(index)) {
+
+                    wishlist.push(index);
+
+                }
+
+            } else {
+
+                wishlist =
+                    wishlist.filter(
+                        id => id !== index
+                    );
+
+            }
+
+
+            localStorage.setItem(
+                "wishlist",
+                JSON.stringify(wishlist)
+            );
+
+        });
+
+    });
+
+
+    // =========================
+    // PRODUCT MODAL
+    // =========================
+
+    cards.forEach((card, index) => {
+
+        const img =
+            card.querySelector(".product-img");
+
+        if (!img) return;
+
+
+        img.addEventListener("click", () => {
+
+            const product =
+                products[index];
+
+            if (!product) return;
+
+
+            modal.style.display = "flex";
+
+            modalImage.src =
+                product.image || "";
+
+            modalTitle.innerText =
+                product.name || "Product";
+
+            modalPrice.innerText =
+                "₹" + Number(product.price || 0);
+
+            modalDescription.innerText =
+                "Premium quality product with fast delivery and easy return.";
+
+        });
+
+    });
+
+
+    // =========================
+    // PRODUCT RATINGS
+    // =========================
+
+    const ratings =
+        document.querySelectorAll(".user-rating");
+
+
+    ratings.forEach(rating => {
+
+        const stars =
+            rating.querySelectorAll(".star");
+
+
+        stars.forEach((star, starIndex) => {
+
+            star.addEventListener(
+                "click",
+                () => {
+
+                    stars.forEach(
+                        (s, i) => {
+
+                            if (
+                                i <= starIndex
+                            ) {
+
+                                s.classList.add(
+                                    "active"
+                                );
+
+                            } else {
+
+                                s.classList.remove(
+                                    "active"
+                                );
+
+                            }
+
+                        }
+                    );
+
+                }
+            );
+
+        });
+
+    });
+
+}
+
+
+// =========================
+// START FIRESTORE
+// =========================
+
+loadProductsFromFirestore();
 // =========================
 // CART SIDEBAR
 // =========================
 
-cartButton.addEventListener("click",()=>{
+cartButton.addEventListener("click", () => {
 
     cartSidebar.classList.add("open");
 
 });
 
-closeCart.addEventListener("click",()=>{
+
+closeCart.addEventListener("click", () => {
 
     cartSidebar.classList.remove("open");
 
 });
 
-// =========================
-// WISHLIST
-// =========================
 
-hearts.forEach((heart,index)=>{
-
-    heart.addEventListener("click",()=>{
-
-        heart.classList.toggle("active");
-
-        if(heart.classList.contains("active")){
-
-            if(!wishlist.includes(index)){
-
-                wishlist.push(index);
-
-            }
-
-        }else{
-
-            wishlist = wishlist.filter(id=>id!==index);
-
-        }
-
-        localStorage.setItem(
-            "wishlist",
-            JSON.stringify(wishlist)
-        );
-
-    });
-
-});
 // =========================
 // CREATE CART ITEM
 // =========================
 
-function createCartItem(name, price, save = false){
+function createCartItem(name, price, save = false) {
 
     const item = document.createElement("div");
 
     item.innerHTML = `
+
         <div class="cart-item">
 
             <h4>${name}</h4>
@@ -215,30 +549,45 @@ function createCartItem(name, price, save = false){
             </div>
 
             <button class="remove-btn">
-            Remove
+                Remove
             </button>
 
             <hr>
 
         </div>
+
     `;
+
 
     emptyCart.style.display = "none";
 
     cartItems.appendChild(item);
 
+
     cart++;
+
     cartCount.innerText = cart;
 
+
     total += price;
+
     totalPrice.innerText = total;
 
-    if(save){
+
+    // =========================
+    // SAVE CART
+    // =========================
+
+    if (save) {
 
         savedCart.push({
-            name:name,
-            price:price
+
+            name: name,
+
+            price: price
+
         });
+
 
         localStorage.setItem(
             "cart",
@@ -247,172 +596,209 @@ function createCartItem(name, price, save = false){
 
     }
 
+
     let qty = 1;
 
-    const qtyText = item.querySelector(".qty");
 
-    item.querySelector(".plus").addEventListener("click",()=>{
+    const qtyText =
+        item.querySelector(".qty");
 
-        qty++;
 
-        qtyText.innerText = qty;
+    // =========================
+    // PLUS
+    // =========================
 
-        total += price;
+    item
+        .querySelector(".plus")
+        .addEventListener("click", () => {
 
-        totalPrice.innerText = total;
-
-    });
-
-    item.querySelector(".minus").addEventListener("click",()=>{
-
-        if(qty>1){
-
-            qty--;
+            qty++;
 
             qtyText.innerText = qty;
 
-            total -= price;
+            total += price;
 
             totalPrice.innerText = total;
 
-        }
+        });
 
-    });
 
-    item.querySelector(".remove-btn").addEventListener("click",()=>{
+    // =========================
+    // MINUS
+    // =========================
 
-        total -= qty*price;
+    item
+        .querySelector(".minus")
+        .addEventListener("click", () => {
 
-        totalPrice.innerText = total;
+            if (qty > 1) {
 
-        cart--;
+                qty--;
 
-        cartCount.innerText = cart;
+                qtyText.innerText = qty;
 
-        item.remove();
+                total -= price;
 
-        savedCart = savedCart.filter(
-            p => !(p.name===name && p.price===price)
-        );
+                totalPrice.innerText = total;
 
-        localStorage.setItem(
-            "cart",
-            JSON.stringify(savedCart)
-        );
+            }
 
-        if(cartItems.children.length===1){
+        });
 
-            emptyCart.style.display="block";
 
-        }
+    // =========================
+    // REMOVE
+    // =========================
 
-    });
+    item
+        .querySelector(".remove-btn")
+        .addEventListener("click", () => {
+
+            total -= qty * price;
+
+            totalPrice.innerText = total;
+
+
+            cart--;
+
+            cartCount.innerText = cart;
+
+
+            item.remove();
+
+
+            savedCart =
+                savedCart.filter(
+                    p =>
+                        !(
+                            p.name === name &&
+                            p.price === price
+                        )
+                );
+
+
+            localStorage.setItem(
+                "cart",
+                JSON.stringify(savedCart)
+            );
+
+
+            if (cart === 0) {
+
+                emptyCart.style.display =
+                    "block";
+
+            }
+
+        });
 
 }
 
-// =========================
-// ADD TO CART
-// =========================
-
-addButtons.forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-        const card = button.parentElement;
-
-        const name =
-        card.querySelector("h3").innerText;
-
-        const price = Number(
-
-            card.querySelector(".price")
-            .innerText
-            .replace("₹","")
-            .replace(",","")
-
-        );
-
-        createCartItem(name,price,true);
-
-        showToast("✅ Product Added To Cart");
-
-    });
-
-});
-
-// =========================
-// BUY NOW
-// =========================
-
-buyButtons.forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-        const card = button.parentElement;
-
-        const name =
-        card.querySelector("h3").innerText;
-
-        const price = Number(
-
-            card.querySelector(".price")
-            .innerText
-            .replace("₹","")
-            .replace(",","")
-
-        );
-
-        localStorage.setItem(
-
-            "buyNow",
-
-            JSON.stringify({
-                name:name,
-                price:price
-            })
-
-        );
-
-        window.location.href="checkout.html";
-
-    });
-
-});
 
 // =========================
 // LOAD SAVED CART
 // =========================
 
-savedCart.forEach(product=>{
+savedCart.forEach(product => {
 
     createCartItem(
         product.name,
-        product.price
+        Number(product.price)
     );
 
 });
+
+
 // =========================
-// PRODUCT MODAL
+// SEARCH
 // =========================
 
-cards.forEach(card => {
+search.addEventListener("keyup", () => {
 
-    const img = card.querySelector("img");
+    const value =
+        search.value.toLowerCase().trim();
 
-    img.addEventListener("click", () => {
 
-        modal.style.display = "flex";
+    const cards =
+        document.querySelectorAll(".card");
 
-        modalImage.src = img.src;
-        modalTitle.innerText = card.querySelector("h3").innerText;
-        modalPrice.innerText = card.querySelector(".price").innerText;
 
-        modalDescription.innerText =
-        "Premium quality product with fast delivery and easy return.";
+    cards.forEach(card => {
+
+        const name =
+            card
+                .querySelector("h3")
+                .innerText
+                .toLowerCase();
+
+
+        if (name.includes(value)) {
+
+            card.style.display =
+                "block";
+
+        } else {
+
+            card.style.display =
+                "none";
+
+        }
 
     });
 
 });
+
+
+// =========================
+// CATEGORY FILTER
+// =========================
+
+const filterButtons =
+    document.querySelectorAll(".filter-btn");
+
+
+filterButtons.forEach(button => {
+
+    button.addEventListener(
+        "click",
+        () => {
+
+            const category =
+                button.dataset.filter;
+
+
+            const cards =
+                document.querySelectorAll(".card");
+
+
+            cards.forEach(card => {
+
+                if (
+                    category === "all" ||
+                    card.dataset.category === category
+                ) {
+
+                    card.style.display =
+                        "block";
+
+                } else {
+
+                    card.style.display =
+                        "none";
+
+                }
+
+            });
+
+        }
+    );
+
+});
+
+
+// =========================
+// PRODUCT MODAL CLOSE
+// =========================
 
 closeModal.addEventListener("click", () => {
 
@@ -420,9 +806,10 @@ closeModal.addEventListener("click", () => {
 
 });
 
-window.addEventListener("click", (e) => {
 
-    if(e.target === modal){
+window.addEventListener("click", (event) => {
+
+    if (event.target === modal) {
 
         modal.style.display = "none";
 
@@ -430,112 +817,64 @@ window.addEventListener("click", (e) => {
 
 });
 
-// =========================
-// CATEGORY FILTER
-// =========================
-
-const filterButtons = document.querySelectorAll(".filter-btn");
-
-filterButtons.forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-        const category = button.dataset.filter;
-
-        cards.forEach(card=>{
-
-            if(category==="all" || card.dataset.category===category){
-
-                card.style.display="block";
-
-            }else{
-
-                card.style.display="none";
-
-            }
-
-        });
-
-    });
-
-});
 
 // =========================
 // LOGIN / LOGOUT
 // =========================
 
-const savedUser = localStorage.getItem("username");
+const savedUser =
+    localStorage.getItem("username");
 
-if(savedUser){
 
-    loginBtn.innerHTML = "👤 " + savedUser;
+if (savedUser) {
 
-    logoutBtn.style.display = "inline-block";
+    loginBtn.innerHTML =
+        "👤 " + savedUser;
+
+    logoutBtn.style.display =
+        "inline-block";
 
 }
 
-loginBtn.addEventListener("click",()=>{
 
-    if(!savedUser){
+loginBtn.addEventListener("click", () => {
 
-        window.location.href = "login.html";
+    if (!savedUser) {
+
+        window.location.href =
+            "login.html";
 
     }
 
 });
 
-logoutBtn.addEventListener("click",()=>{
 
-    localStorage.removeItem("username");
-    localStorage.removeItem("email");
+logoutBtn.addEventListener("click", () => {
 
-    alert("Logged Out Successfully");
+    localStorage.removeItem(
+        "username"
+    );
+
+    localStorage.removeItem(
+        "email"
+    );
+
+
+    alert(
+        "Logged Out Successfully"
+    );
+
 
     location.reload();
 
 });
-
-// =========================
-// PRODUCT RATING
-// =========================
-
-const ratings = document.querySelectorAll(".user-rating");
-
-ratings.forEach(rating=>{
-
-    const stars = rating.querySelectorAll(".star");
-
-    stars.forEach((star,index)=>{
-
-        star.addEventListener("click",()=>{
-
-            stars.forEach((s,i)=>{
-
-                if(i<=index){
-
-                    s.classList.add("active");
-
-                }else{
-
-                    s.classList.remove("active");
-
-                }
-
-            });
-
-        });
-
-    });
-
-});
-
 // =========================
 // CHECKOUT
 // =========================
 
-checkoutBtn.addEventListener("click",()=>{
+checkoutBtn.addEventListener("click", () => {
 
-    if(cart===0){
+    if (cart === 0) {
 
         alert("🛒 Your cart is empty!");
 
@@ -543,8 +882,54 @@ checkoutBtn.addEventListener("click",()=>{
 
     }
 
+    // Cart checkout ke time buyNow ko remove karenge
     localStorage.removeItem("buyNow");
 
-    window.location.href="checkout.html";
+    window.location.href = "checkout.html";
 
 });
+
+
+// =========================
+// UPDATE CART COUNT
+// =========================
+
+function updateCartDisplay() {
+
+    cartCount.innerText = cart;
+
+    totalPrice.innerText = total;
+
+
+    if (cart === 0) {
+
+        emptyCart.style.display = "block";
+
+    } else {
+
+        emptyCart.style.display = "none";
+
+    }
+
+}
+
+
+// =========================
+// INITIAL CART DISPLAY
+// =========================
+
+updateCartDisplay();
+
+
+// =========================
+// DEBUG INFORMATION
+// =========================
+
+console.log("================================");
+console.log("🔥 TREND STORE STARTED");
+console.log("🔥 Firestore Product System Active");
+console.log("🛒 Cart System Active");
+console.log("❤️ Wishlist System Active");
+console.log("🔍 Search System Active");
+console.log("🏷️ Category Filter Active");
+console.log("================================");
